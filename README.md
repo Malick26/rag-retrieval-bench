@@ -2,7 +2,7 @@
 
 > Which retrieval method should a RAG system use? A reproducible benchmark of **BM25 vs dense vs hybrid vs reranking (vs late interaction)** on a public corpus — plus a check of how much an **LLM judge agrees with a human**.
 
-**Status:** Step 3 / 15 — SciFact downloaded and described. First retriever (BM25) comes at step 4.
+**Status:** Step 4 / 15 — BM25 baseline and evaluation (ranx). Dense retriever comes at step 5.
 
 **Cost:** €0. Every model runs locally (open embedding models, rerankers, and a local LLM through Ollama for answers and the judge).
 
@@ -54,11 +54,17 @@ Scientific claims (the queries) and paper abstracts (the documents). Experts lab
 
 ## Results
 
-_Coming at step 9._
+Test split, 300 queries. Latency = one query on a laptop CPU (i7-8850H), index already built.
 
-| Retriever | nDCG@10 | Recall@100 | MRR@10 | Latency / query | Significant vs BM25? |
-|---|---|---|---|---|---|
-| — | — | — | — | — | — |
+| Retriever | nDCG@10 | MRR@10 | Recall@10 | Recall@100 | Latency p50 / p95 | Significant vs BM25? |
+|---|---|---|---|---|---|---|
+| BM25 (bm25s, stemming) | **0.686** | 0.649 | 0.819 | 0.913 | 0.25 / 0.41 ms | baseline |
+
+- **BEIR baseline reproduced:** the BEIR paper reports 0.665 with Elasticsearch; 0.686 here is within normal variation for BM25 (tokenizer, stemmer, k1/b settings differ between libraries).
+- BM25 is already strong: 91% of relevant abstracts are in its top 100, so a reranker has material to work with.
+- Index built in 1 s, queries under 1 ms: this is the speed bar the neural methods must justify.
+
+LLM judge vs human (step 12):
 
 | Judge | Cohen's κ vs human | % agreement |
 |---|---|---|
@@ -72,12 +78,15 @@ Needs [uv](https://docs.astral.sh/uv/).
 uv sync
 uv run rag-bench info
 uv run rag-bench prepare-data   # downloads SciFact (~3 MB) into data/
+uv run rag-bench run --retriever bm25
+uv run rag-bench eval --runs bm25
 uv run pytest -q
 ```
 
 ## Repo map
 
-- `src/rag_bench/` — the package (`cli.py` = the `rag-bench` command, `data.py` = SciFact loader)
+- `src/rag_bench/` — the package (`cli.py` = the `rag-bench` command, `data.py` = SciFact loader, `retrievers/` = one file per method, `evaluate.py` = metrics)
+- `results/metrics.json` — scores of every retriever (runs themselves are rebuilt, not committed)
 - `tests/` — pytest tests
 - [STATE_OF_THE_ART.md](STATE_OF_THE_ART.md) — what research says today on retrieval for RAG and LLM judges (read first)
 
@@ -86,7 +95,7 @@ uv run pytest -q
 - [x] 1. Repo, README, state of the art
 - [x] 2. Project skeleton
 - [x] 3. Load SciFact + dataset stats
-- [ ] 4. BM25 baseline (reproduce BEIR)
+- [x] 4. BM25 baseline (reproduce BEIR)
 - [ ] 5. Dense retriever
 - [ ] 6. Hybrid (RRF + weighted)
 - [ ] 7. Cross-encoder reranking

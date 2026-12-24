@@ -1,0 +1,19 @@
+{
+  "bm25": {
+    "ndcg@10": 0.6863,
+    "mrr@10": 0.6492,
+    "recall@5": 0.7362,
+    "recall@10": 0.8187,
+    "recall@100": 0.9127,
+    "p50_ms": 0.25,
+    "p95_ms": 0.41,
+    "params": {
+      "k1": 1.5,
+      "b": 0.75,
+      "k": 100,
+      "stemmer": "english",
+      "stopwords": "en"
+    },
+    "split": "test"
+  }
+}

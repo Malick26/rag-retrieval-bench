@@ -49,3 +49,60 @@ def prepare_data(
         )
     console.print(table)
     console.print(f"Files written to {data_dir}/ (stats in {data_dir}/stats.json)")
+
+
+RETRIEVERS = ["bm25"]
+
+
+@app.command()
+def run(
+    retriever: Annotated[str, typer.Option(help=f"One of: {', '.join(RETRIEVERS)}")] = "bm25",
+    split: Annotated[str, typer.Option(help="Query split: test or train.")] = "test",
+    k: Annotated[int, typer.Option(help="Documents kept per query.")] = 100,
+    data_dir: Annotated[Path, typer.Option()] = Path("data"),
+) -> None:
+    """Retrieve the top-k documents for every query and save the run in runs/."""
+    from rag_bench.data import load_corpus, load_queries
+    from rag_bench.runs import save_run
+
+    if retriever not in RETRIEVERS:
+        raise typer.BadParameter(f"unknown retriever {retriever!r}, choose from {RETRIEVERS}")
+    corpus, queries = load_corpus(data_dir), load_queries(split, data_dir)
+
+    from rag_bench.retrievers import bm25
+
+    result = bm25.retrieve(corpus, queries, k=k)
+    if split != "test":
+        result.name = f"{result.name}_{split}"
+    path = save_run(result)
+    console.print(
+        f"{result.name}: {len(result.run)} queries, index built in {result.index_seconds:.1f} s, "
+        f"latency {result.latency_summary()} -> {path}"
+    )
+
+
+@app.command("eval")
+def eval_runs(
+    runs: Annotated[list[str], typer.Option(help="Run names in runs/ (repeat the option).")],
+    split: Annotated[str, typer.Option()] = "test",
+    data_dir: Annotated[Path, typer.Option()] = Path("data"),
+) -> None:
+    """Score runs with nDCG@10, MRR@10 and Recall@k; save them in results/metrics.json."""
+    from rag_bench.data import load_qrels
+    from rag_bench.evaluate import METRICS, save_results, score
+    from rag_bench.runs import load_run
+
+    qrels = load_qrels(split, data_dir)
+    table = Table("Run", *METRICS, "p50 ms", "p95 ms")
+    for name in runs:
+        retrieval = load_run(name)
+        metrics = score(retrieval, qrels)
+        latency = retrieval.latency_summary()
+        save_results(name, {**metrics, **latency, "params": retrieval.params, "split": split})
+        table.add_row(
+            name,
+            *(f"{metrics[m]:.3f}" for m in METRICS),
+            str(latency.get("p50_ms", "")),
+            str(latency.get("p95_ms", "")),
+        )
+    console.print(table)
