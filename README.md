@@ -2,13 +2,13 @@
 
 > Which retrieval method should a RAG system use? A reproducible benchmark of **BM25 vs dense vs hybrid vs reranking (vs late interaction)** on a public corpus — plus a check of how much an **LLM judge agrees with a human**.
 
-**Status:** 🚧 Step 1 / 15 — repo online, docs only (state of the art). Code starts at step 2.
+**Status:** Step 1 / 15 — repo online, docs only (state of the art). Code starts at step 2.
 
 **Cost:** €0. Every model runs locally (open embedding models, rerankers, and a local LLM through Ollama for answers and the judge).
 
 ---
 
-📚 Background: [State of the art](STATE_OF_THE_ART.md) — what recent research says about BM25, dense, hybrid, reranking, ColBERT and LLM judges.
+Background: [State of the art](STATE_OF_THE_ART.md) — what recent research says about BM25, dense, hybrid, reranking, ColBERT and LLM judges.
 
 ## The idea in 5 bullets
 
