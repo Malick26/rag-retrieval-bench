@@ -2,7 +2,7 @@
 
 > Which retrieval method should a RAG system use? A reproducible benchmark of **BM25 vs dense vs hybrid vs reranking (vs late interaction)** on a public corpus — plus a check of how much an **LLM judge agrees with a human**.
 
-**Status:** Step 1 / 15 — repo online, docs only (state of the art). Code starts at step 2.
+**Status:** Step 2 / 15 — project skeleton (package, CLI, tests). Data comes at step 3.
 
 **Cost:** €0. Every model runs locally (open embedding models, rerankers, and a local LLM through Ollama for answers and the judge).
 
@@ -49,14 +49,26 @@ _Coming at step 9._
 |---|---|---|
 | — | — | — |
 
+## Quick start
+
+Needs [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync
+uv run rag-bench info
+uv run pytest -q
+```
+
 ## Repo map
 
+- `src/rag_bench/` — the package (`cli.py` = the `rag-bench` command)
+- `tests/` — pytest tests
 - [STATE_OF_THE_ART.md](STATE_OF_THE_ART.md) — what research says today on retrieval for RAG and LLM judges (read first)
 
 ## Progress
 
 - [x] 1. Repo, README, state of the art
-- [ ] 2. Project skeleton
+- [x] 2. Project skeleton
 - [ ] 3. Load SciFact + dataset stats
 - [ ] 4. BM25 baseline (reproduce BEIR)
 - [ ] 5. Dense retriever
